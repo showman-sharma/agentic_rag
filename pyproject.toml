@@ -15,7 +15,9 @@ dependencies = [
     "sentence-transformers",
     "faiss-cpu",
     "openai",
-    "requests"
+    "requests",
+    "pdfplumber",
+    "nltk"
 ]
 
 [tool.setuptools.packages.find]

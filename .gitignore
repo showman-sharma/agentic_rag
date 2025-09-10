@@ -14,9 +14,11 @@ venv/
 ENV/
 .envrc
 
-# FAISS index
+
+# FAISS index and cache
 *.index
 *.index.meta
+*.chunks.json
 
 # Jupyter
 .ipynb_checkpoints
