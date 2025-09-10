@@ -12,13 +12,54 @@ A modular, provider-agnostic Retrieval-Augmented Generation (RAG) QA system for 
 - Configurable via JSON file
 - CLI and Python API
 
+
 ## Usage Overview
 1. **Install dependencies**
    ```sh
    pip install -e .
    ```
-2. **Configure**
-   Copy `config.example.json` to `config.json` and edit as needed (set document paths, LLM provider, model, API keys).
+2. **Configure LLM Provider and Model**
+    Copy `config.example.json` to `config.json` and edit as needed. Set your document path, LLM provider, model, and API keys as shown below:
+
+    #### Example: Ollama (local)
+    ```json
+    {
+       "document_path": "docs/",
+       "llm_provider": "ollama",
+       "model_name": "llama3",
+       "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+       "faiss_index_path": "faiss.index"
+    }
+    ```
+
+    #### Example: OpenAI
+    ```json
+    {
+       "document_path": "docs/",
+       "llm_provider": "openai",
+       "model_name": "gpt-4o",
+       "openai_api_key": "sk-...",
+       "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+       "faiss_index_path": "faiss.index"
+    }
+    ```
+
+    #### Example: Cohere
+    ```json
+    {
+       "document_path": "docs/",
+       "llm_provider": "cohere",
+       "model_name": "command-r-plus",
+       "cohere_api_key": "...",
+       "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+       "faiss_index_path": "faiss.index"
+    }
+    ```
+
+    - `llm_provider`: Choose `ollama` for local, `openai` for OpenAI, or `cohere` for Cohere.
+    - `model_name`: Set to your desired model (e.g., `llama3`, `gpt-4o`, `command-r-plus`).
+    - For OpenAI and Cohere, add your API key.
+    - For Ollama, ensure the model is pulled locally (e.g., `ollama pull llama3`).
 3. **Index documents**
    ```sh
    python -m agentic_rag.agentic_rag index --config config.json
@@ -27,14 +68,26 @@ A modular, provider-agnostic Retrieval-Augmented Generation (RAG) QA system for 
    ```sh
    python -m agentic_rag.agentic_rag query --config config.json --question "What is X?"
    ```
-5. **Ask questions (Python API)**
-   ```python
-   from agentic_rag import AgenticRAG
-   rag = AgenticRAG("config.json", chunk_size=80, overlap=30, top_k=20)
-   rag.index_documents()
-   answer = rag.answer("What is X?")
-   print(answer)
-   ```
+
+### Python API: Classic RAG
+```python
+from agentic_rag.basic_rag import BasicRAG
+rag = BasicRAG("config.json", chunk_size=80, overlap=30, top_k=20)
+rag.index_documents()
+answer = rag.answer("What is X?")
+print(answer)
+```
+
+### Python API: Agentic RAG (LangGraph)
+```python
+from agentic_rag.basic_rag import BasicRAG
+from agentic_rag.agentic_rag import AgenticRAG
+rag = BasicRAG("config.json", chunk_size=80, overlap=30, top_k=20)
+rag.index_documents()
+agent = AgenticRAG(rag)
+answer = agent.run("What is X?")
+print(answer)
+```
 
 ## Scope & Limitations
 - Supported document formats: `.txt`, `.md`, `.pdf` (PDF requires `pdfplumber`)
@@ -114,7 +167,10 @@ print(answer)
 
 ## License
 MIT
-# Author
+
+# Authors
 **V S S Anirudh Sharma**  
 [GitHub: showman-sharma](https://github.com/showman-sharma)  
 [LinkedIn: ml-engineer-v-s-s-anirudh-sharma](https://www.linkedin.com/in/ml-engineer-v-s-s-anirudh-sharma/)
+
+**GitHub Copilot** (agentic code assistant)

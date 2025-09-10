@@ -1,3 +1,9 @@
+"""
+Indexer: FAISS-based vector index for fast similarity search in RAG.
+
+Authors: V S S Anirudh Sharma, GitHub Copilot
+License: MIT
+"""
 import faiss
 import numpy as np
 from typing import List, Dict

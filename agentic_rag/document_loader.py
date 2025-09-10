@@ -1,4 +1,11 @@
+"""
+DocumentLoader: Loads documents from directory or file for RAG.
+
+Authors: V S S Anirudh Sharma, GitHub Copilot
+License: MIT
+"""
 import os
+import re
 from typing import List
 
 class DocumentLoader:
@@ -7,6 +14,7 @@ class DocumentLoader:
 
     def load_documents(self) -> List[str]:
         docs = []
+        # Directory mode
         if os.path.isdir(self.document_path):
             for fname in os.listdir(self.document_path):
                 fpath = os.path.join(self.document_path, fname)
@@ -16,7 +24,6 @@ class DocumentLoader:
                 elif fname.endswith('.pdf'):
                     try:
                         import pdfplumber
-                        import re
                         import nltk
                         try:
                             nltk.data.find('tokenizers/punkt')
@@ -47,6 +54,7 @@ class DocumentLoader:
                                 docs.extend(clean_chunks)
                     except ImportError:
                         print("pdfplumber not installed. Run 'pip install pdfplumber' to enable PDF support.")
+        # File mode
         elif os.path.isfile(self.document_path):
             if self.document_path.endswith('.txt') or self.document_path.endswith('.md'):
                 with open(self.document_path, 'r', encoding='utf-8') as f:
@@ -54,7 +62,6 @@ class DocumentLoader:
             elif self.document_path.endswith('.pdf'):
                 try:
                     import pdfplumber
-                    import re
                     import nltk
                     try:
                         nltk.data.find('tokenizers/punkt')
