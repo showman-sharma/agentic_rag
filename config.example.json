@@ -1,0 +1,9 @@
+{
+  "document_path": "docs/",
+  "llm_provider": "ollama",
+  "model_name": "llama2",
+  "openai_api_key": "",
+  "cohere_api_key": "",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "faiss_index_path": "faiss.index"
+}

@@ -1,0 +1,5 @@
+langgraph
+sentence-transformers
+faiss-cpu
+openai
+requests

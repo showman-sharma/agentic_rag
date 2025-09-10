@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "document_path": {"type": "string"},
+    "llm_provider": {"type": "string", "enum": ["ollama", "openai", "cohere"]},
+    "model_name": {"type": "string"},
+    "openai_api_key": {"type": "string"},
+    "cohere_api_key": {"type": "string"},
+    "embedding_model": {"type": "string"},
+    "faiss_index_path": {"type": "string"}
+  },
+  "required": ["document_path", "llm_provider", "model_name", "embedding_model", "faiss_index_path"]
+}
