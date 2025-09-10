@@ -1,10 +1,11 @@
+
 # Agentic RAG QA Package
 
 A modular, provider-agnostic Retrieval-Augmented Generation (RAG) QA system for local and cloud LLMs. Supports document indexing, fast retrieval, and answers grounded in your documents.
 
 ## Features
 - Modular design: easily specify document location and LLM provider
-- Supports Ollama (local), OpenAI, and Cohere
+- Supports Ollama (local), OpenAI (v1+), and Cohere Chat API (non-deprecated)
 - Embedding via MiniLM (sentence-transformers)
 - Fast similarity search with FAISS
 - Multiple document formats (.txt, .md, more coming)
@@ -35,6 +36,12 @@ rag.index_documents()
 answer = rag.answer_question("What is X?")
 print(answer)
 ```
+
+
+## Speed Tips
+- Use local models (Ollama) for lowest latency if your hardware is sufficient; cloud APIs (OpenAI, Cohere) may be faster for large models or limited hardware
+- Keep documents and chunk sizes small for testing
+- Indexing is only needed when documents change
 
 ## Professional Practices
 - `.gitignore` for Python, FAISS, API keys, and editor files

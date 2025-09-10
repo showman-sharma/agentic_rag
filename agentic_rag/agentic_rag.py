@@ -39,5 +39,15 @@ class AgenticRAG:
             self.indexer.load()
         query_emb = self.embedder.embed([question])[0]
         results = self.indexer.search(query_emb, top_k=top_k)
-        context = [r[0] for r in results]
+        # Load all docs and chunk them again to get the actual chunk text
+        docs = self.loader.load_documents()
+        all_chunks = []
+        for doc in docs:
+            all_chunks.extend(self.chunker.chunk(doc))
+        # Get chunk text for each result
+        context = []
+        for meta, _ in results:
+            doc_id = meta['doc_id']
+            chunk_id = meta['chunk_id']
+            context.append(all_chunks[sum(len(self.chunker.chunk(docs[i])) for i in range(doc_id)) + chunk_id])
         return self.llm.answer(question, context)

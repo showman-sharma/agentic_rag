@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=42", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic_rag"
+version = "0.1.0"
+description = "Modular agentic RAG QA package with LangGraph, Ollama, MiniLM, FAISS"
+authors = [ { name = "showman-sharma" } ]
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.8"
+dependencies = [
+    "langgraph",
+    "sentence-transformers",
+    "faiss-cpu",
+    "openai",
+    "requests"
+]
+
+[tool.setuptools.packages.find]
+where = ["agentic_rag"]
