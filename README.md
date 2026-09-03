@@ -1,176 +1,173 @@
+# Agentic RAG
 
-# Agentic RAG QA Package
+A modular, provider-agnostic Retrieval-Augmented Generation system for experimenting with **classic RAG and agentic retrieval workflows** across local and cloud LLMs.
 
-A modular, provider-agnostic Retrieval-Augmented Generation (RAG) QA system for local and cloud LLMs. Supports document indexing, fast retrieval, and answers grounded in your documents.
+The project separates document loading, chunking, embeddings, indexing, retrieval, model access, and orchestration into reusable components so that retrieval strategies and LLM providers can be changed without rebuilding the entire pipeline.
 
-## Features
-- Modular design: easily specify document location and LLM provider
-- Supports Ollama (local), OpenAI (v1+), and Cohere Chat API (non-deprecated)
-- Embedding via MiniLM (sentence-transformers)
-- Fast similarity search with FAISS
-- Multiple document formats (.txt, .md, .pdf)
-- Configurable via JSON file
-- CLI and Python API
+## Why this project exists
 
+RAG demos are easy to build; reliable RAG systems are harder to reason about. This repository is an engineering sandbox for exploring the layers between document ingestion and final answer generation, with enough modularity to compare a straightforward retrieval pipeline against an agentic workflow.
 
-## Usage Overview
-1. **Install dependencies**
-   ```sh
-   pip install -e .
-   ```
-2. **Configure LLM Provider and Model**
-    Copy `config.example.json` to `config.json` and edit as needed. Set your document path, LLM provider, model, and API keys as shown below:
+## Capabilities
 
-    #### Example: Ollama (local)
-    ```json
-    {
-       "document_path": "docs/",
-       "llm_provider": "ollama",
-       "model_name": "llama3",
-       "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
-       "faiss_index_path": "faiss.index"
-    }
-    ```
+- Document ingestion for `.txt`, `.md`, and `.pdf`
+- Configurable chunking and retrieval parameters
+- Sentence-transformer embeddings using MiniLM
+- FAISS-based vector indexing and similarity search
+- Local inference through Ollama
+- Cloud model support through OpenAI and Cohere
+- Classic RAG Python API
+- LangGraph-based agentic RAG workflow
+- CLI-based indexing and querying
+- JSON-driven configuration
 
-    #### Example: OpenAI
-    ```json
-    {
-       "document_path": "docs/",
-       "llm_provider": "openai",
-       "model_name": "gpt-4o",
-       "openai_api_key": "sk-...",
-       "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
-       "faiss_index_path": "faiss.index"
-    }
-    ```
+## Architecture
 
-    #### Example: Cohere
-    ```json
-    {
-       "document_path": "docs/",
-       "llm_provider": "cohere",
-       "model_name": "command-r-plus",
-       "cohere_api_key": "...",
-       "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
-       "faiss_index_path": "faiss.index"
-    }
-    ```
-
-    - `llm_provider`: Choose `ollama` for local, `openai` for OpenAI, or `cohere` for Cohere.
-    - `model_name`: Set to your desired model (e.g., `llama3`, `gpt-4o`, `command-r-plus`).
-    - For OpenAI and Cohere, add your API key.
-    - For Ollama, ensure the model is pulled locally (e.g., `ollama pull llama3`).
-3. **Index documents**
-   ```sh
-   python -m agentic_rag.agentic_rag index --config config.json
-   ```
-4. **Ask questions (CLI)**
-   ```sh
-   python -m agentic_rag.agentic_rag query --config config.json --question "What is X?"
-   ```
-
-### Python API: Classic RAG
-```python
-from agentic_rag.basic_rag import BasicRAG
-rag = BasicRAG("config.json", chunk_size=80, overlap=30, top_k=20)
-rag.index_documents()
-answer = rag.answer("What is X?")
-print(answer)
+```text
+Documents
+   │
+   ▼
+Document Loader
+   │
+   ▼
+Chunker ──► Embedder ──► FAISS Index
+                         │
+                         ▼
+                      Retriever
+                         │
+               ┌─────────┴─────────┐
+               ▼                   ▼
+          Classic RAG         Agentic RAG
+               │                   │
+               └─────────┬─────────┘
+                         ▼
+                  LLM Provider Layer
+                Ollama / OpenAI / Cohere
 ```
 
-### Python API: Agentic RAG (LangGraph)
+The implementation is split across focused modules including `document_loader.py`, `chunker.py`, `embedder.py`, `indexer.py`, `basic_rag.py`, `agentic_rag.py`, and `llm.py`.
+
+## Quick start
+
+### 1. Install
+
+```bash
+git clone https://github.com/showman-sharma/agentic_rag.git
+cd agentic_rag
+pip install -e .
+```
+
+### 2. Configure
+
+Copy the example configuration:
+
+```bash
+cp config.example.json config.json
+```
+
+Example:
+
+```json
+{
+  "document_path": "docs/",
+  "llm_provider": "ollama",
+  "model_name": "llama3",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "faiss_index_path": "faiss.index"
+}
+```
+
+Supported providers are currently:
+
+- `ollama`
+- `openai`
+- `cohere`
+
+For cloud providers, keep credentials out of source control.
+
+### 3. Index documents
+
+```bash
+python -m agentic_rag.agentic_rag index --config config.json
+```
+
+### 4. Query
+
+```bash
+python -m agentic_rag.agentic_rag query \
+  --config config.json \
+  --question "What does the document say about X?"
+```
+
+## Python API
+
+### Classic RAG
+
+```python
+from agentic_rag.basic_rag import BasicRAG
+
+rag = BasicRAG(
+    "config.json",
+    chunk_size=80,
+    overlap=30,
+    top_k=20,
+)
+
+rag.index_documents()
+print(rag.answer("What is X?"))
+```
+
+### Agentic RAG
+
 ```python
 from agentic_rag.basic_rag import BasicRAG
 from agentic_rag.agentic_rag import AgenticRAG
+
 rag = BasicRAG("config.json", chunk_size=80, overlap=30, top_k=20)
 rag.index_documents()
+
 agent = AgenticRAG(rag)
-answer = agent.run("What is X?")
-print(answer)
+print(agent.run("What is X?"))
 ```
 
-## Scope & Limitations
-- Supported document formats: `.txt`, `.md`, `.pdf` (PDF requires `pdfplumber`)
-- Other formats (e.g., `.docx`, `.html`) are not currently supported
-- Only English language documents are tested
-- No support for real-time document updates; re-indexing required after changes
-- LLM provider support: Ollama (local), OpenAI (v1+), Cohere Chat API
-- Answers are only as good as the source documents and chunking granularity; broad or essay-style documents may yield generic answers
-- PDF parsing may produce noisy logs (font warnings); these do not affect results
-- For best results, use fact-based, granular documents and tune chunk_size/overlap/top_k for your domain
+## Design principles
 
-## Speed Tips
-- Use local models (Ollama) for lowest latency if your hardware is sufficient; cloud APIs (OpenAI, Cohere) may be faster for large models or limited hardware
-- Keep documents and chunk sizes small for testing
-- Tune chunk_size, overlap, and top_k for your domain and question style
-- Indexing is only needed when documents change
+**Provider independence.** Retrieval and orchestration should not be tightly coupled to a single model API.
 
-## Professional Practices
-- `.gitignore` for Python, FAISS, API keys, and editor files
+**Composable components.** Loading, chunking, embedding, indexing, retrieval, and generation live in separate modules so individual pieces can evolve independently.
 
-# Agentic RAG QA Package
+**Local-first experimentation.** Ollama support makes it possible to inspect RAG behaviour without requiring a hosted model for every experiment.
 
-A modular, provider-agnostic Retrieval-Augmented Generation (RAG) QA system for local and cloud LLMs. Supports document indexing, fast retrieval, and answers grounded in your documents.
+**Explicit limitations.** This is an experimental engineering project rather than a production knowledge platform. Current document support is limited, indices require rebuilding when the underlying corpus changes, and answer quality remains sensitive to chunking, retrieval depth, document quality, and model choice.
 
-## Features
-- Modular design: easily specify document location and LLM provider
-- Supports Ollama (local), OpenAI (v1+), and Cohere Chat API (non-deprecated)
-- Embedding via MiniLM (sentence-transformers)
-- Fast similarity search with FAISS
-- Multiple document formats (.txt, .md, more coming)
-- Configurable via JSON file
-- CLI and Python API
+## Current limitations
 
-## Quickstart
-1. **Install dependencies**
-   ```sh
-   pip install -e .
-   ```
-2. **Configure**
-   Copy `config.example.json` to `config.json` and edit as needed.
-3. **Index documents**
-   ```sh
-   python -m agentic_rag.agentic_rag index --config config.json
-   ```
-4. **Ask questions**
-   ```sh
-   python -m agentic_rag.agentic_rag query --config config.json --question "What is X?"
-   ```
+- Tested primarily with English-language documents
+- `.txt`, `.md`, and `.pdf` are the supported input formats
+- No incremental or real-time index updates
+- PDF extraction quality depends on the source document
+- No production-grade authentication, observability, or multi-tenant serving layer
 
-## Python API Example
-```python
-from agentic_rag import AgenticRAG
-# You can tune chunk_size, overlap, and top_k for your use case
-rag = AgenticRAG(
-   config_path="config.json",
-   chunk_size=120,   # default: 120 words per chunk
-   overlap=40,       # default: 40 words overlap
-   top_k=10          # default: retrieve 10 chunks per query
-)
-rag.index_documents()
-answer = rag.answer_question("What is X?")
-print(answer)
-```
+## Direction
 
+Areas I am interested in extending from this foundation include:
 
-## Speed Tips
-- Use local models (Ollama) for lowest latency if your hardware is sufficient; cloud APIs (OpenAI, Cohere) may be faster for large models or limited hardware
-- Keep documents and chunk sizes small for testing
-- Tune chunk_size, overlap, and top_k for your domain and question style
-- Indexing is only needed when documents change
+- retrieval evaluation and groundedness metrics
+- query routing and retrieval planning
+- reranking
+- multi-step retrieval
+- tool-using agents
+- citation quality
+- agent trajectory evaluation
+- failure analysis across classic and agentic RAG
 
-## Professional Practices
-- `.gitignore` for Python, FAISS, API keys, and editor files
-- `pyproject.toml` for dependencies and build config
-- `config_schema.json` for config validation
-- Modular codebase for easy extension
+## Author
+
+**V. S. S. Anirudh Sharma**  
+AI/ML Engineer · Researcher · Builder
+
+[GitHub](https://github.com/showman-sharma) · [LinkedIn](https://www.linkedin.com/in/v-s-s-anirudh-sharma-ab405617b/)
 
 ## License
+
 MIT
-
-# Authors
-**V S S Anirudh Sharma**  
-[GitHub: showman-sharma](https://github.com/showman-sharma)  
-[LinkedIn: ml-engineer-v-s-s-anirudh-sharma](https://www.linkedin.com/in/ml-engineer-v-s-s-anirudh-sharma/)
-
-**GitHub Copilot** (agentic code assistant)
